@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Joyeux Noël — Local Test 🎄</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family: Arial, Helvetica, sans-serif;
+      background: radial-gradient(circle at 10% 10%, #fff7f0 0%, #ffeef6 10%, #f0f7ff 60%, #001a2e 100%);
+      overflow:hidden;
+    }
+
+    .wrapper{
+      position:relative;
+      width:100%;height:100%;
+      display:flex;align-items:center;justify-content:center;
+      z-index:5;
+    }
+
+    .hero{
+      text-align:center;
+      padding:34px 40px;
+      border-radius:26px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.75));
+      box-shadow:0 18px 50px rgba(0,0,0,0.22);
+      max-width:960px;
+      width:90%;
+    }
+
+    h1{font-size:3.4rem;color:#7b0026;text-transform:uppercase;letter-spacing:3px;text-shadow:0 3px 0 #fff,0 6px 16px rgba(0,0,0,0.25);margin-bottom:12px;}
+    h2{font-size:1.15rem;color:#1b3b64;font-weight:700;}
+
+    .garland{margin:18px auto 10px;display:flex;justify-content:center}
+    .bulb{width:16px;height:16px;border-radius:50%;margin:0 7px;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+    .red{background:#ff4766;animation:glow 1.4s infinite}
+    .green{background:#3ed58a;animation:glow 1.7s infinite}
+    .gold{background:#ffd166;animation:glow 1.5s infinite}
+    .blue{background:#5ec4ff;animation:glow 1.9s infinite}
+    @keyframes glow{0%{filter:brightness(.6)}50%{filter:brightness(1.6)}100%{filter:brightness(.9)}}
+
+    .hohoho{font-size:2.6rem;font-weight:900;color:#ff2d55;letter-spacing:3px;margin-top:12px;animation:shake .8s infinite;}
+    @keyframes shake{0%{transform:rotate(0deg)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}100%{transform:rotate(0deg)}}
+
+    .float-img{position:absolute;width:170px;height:170px;border-radius:22px;border:4px dashed rgba(255,255,255,0.55);background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,.25));display:flex;align-items:center;justify-content:center;padding:10px;z-index:3;animation:float 6s ease-in-out infinite;}
+    .float-img img{max-width:100%;max-height:120px;border-radius:16px;transform:rotate(var(--angle));box-shadow:0 8px 18px rgba(0,0,0,0.25);}
+    .float-img span{display:block;margin-top:6px;font-weight:800;color:#7b0026;font-size:.9rem;text-align:center;}
+    @keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-20px)}100%{transform:translateY(0)}}
+
+    .tl{top:6%;left:5%;--angle:-8deg}
+    .tr{top:8%;right:5%;--angle:7deg}
+    .bl{bottom:7%;left:6%;--angle:5deg}
+    .br{bottom:6%;right:6%;--angle:-6deg}
+
+    #snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+
+    @media(max-width:760px){h1{font-size:2.3rem}.float-img{width:130px;height:130px}}
+  </style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+
+<!-- Floating coworkers -->
+<div class="float-img tl">
+  <div><img src="001.png" alt="004"><span>🎅 Collègue</span></div>
+</div>
+<div class="float-img tr">
+  <div><img src="002.png" alt="001"><span>🎄 Collègue</span></div>
+</div>
+<div class="float-img bl">
+  <div><img src="003.png" alt="002"><span>🎁 Collègue</span></div>
+</div>
+<div class="float-img br">
+  <div><img src="004.png" alt="003"><span>✨ Collègue</span></div>
+</div>
+
+<!-- CENTERED FRAME -->
+<div class="wrapper">
+  <div class="hero">
+    <h1>Joyeux Noël ✨</h1>
+    <h2>Que la magie opère,<br>que le chocolat chaud déborde<br>et que la dinde ne soit pas sèche.</h2>
+
+    <div class="garland">
+      <span class="bulb red"></span>
+      <span class="bulb green"></span>
+      <span class="bulb gold"></span>
+      <span class="bulb blue"></span>
+      <span class="bulb red"></span>
+      <span class="bulb green"></span>
+    </div>
+
+    <div class="hohoho">HO HO HO 🎁✨</div>
+  </div>
+</div>	
+
+<!-- Local music -->
+<audio id="xmasMusic" loop>
+  <source src="vive-le-vent-instrumental.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  // Play audio on first click
+  const music = document.getElementById('xmasMusic');
+  document.addEventListener('click', () => {
+    music.play().catch(err => console.log('Playback failed:', err));
+  }, { once: true });
+
+  // Snow effect
+  const c = document.getElementById('snow');
+  const ctx = c.getContext('2d');
+  let W,H,flakes=[];
+
+  function resize(){
+    W = c.width = window.innerWidth;
+    H = c.height = window.innerHeight;
+    flakes = Array.from({length: Math.floor(W/10)}, () => ({x:Math.random()*W,y:Math.random()*H,r:Math.random()*3+1,d:Math.random()*Math.PI*2}));
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='rgba(255,255,255,.9)';
+    ctx.beginPath();
+    flakes.forEach(f=>{ctx.moveTo(f.x,f.y);ctx.arc(f.x,f.y,f.r,0,Math.PI*2)});
+    ctx.fill();
+
+    flakes.forEach(f=>{
+      f.y += Math.pow(f.r,0.8);
+      f.x += Math.sin(f.d);
+      f.d += .01;
+      if(f.y>H){f.y=-10;f.x=Math.random()*W}
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+</script>
+
+</body>
+</html>
